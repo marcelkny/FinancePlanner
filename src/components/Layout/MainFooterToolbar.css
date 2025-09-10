@@ -1,0 +1,14 @@
+.mainfootertoolbar {
+  --padding-top: 20px;
+  --padding-bottom: 20px;
+}
+
+.mainfooterbutton{
+    --min-height: 90px;
+    --height: 200px;
+}
+
+.mainfootericon{
+}
+.mainfooterbuttonscontainer{
+}

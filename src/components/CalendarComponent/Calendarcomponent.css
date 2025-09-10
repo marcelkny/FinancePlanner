@@ -1,0 +1,33 @@
+/* calendar.css */
+.rbc-toolbar {
+  background-color: #111827; /* dark header */
+  color: white;
+  border-bottom: 1px solid #333;
+}
+
+.rbc-header {
+  background-color: #1f2937; /* slightly lighter than header */
+  color: white;
+  font-weight: 600;
+}
+
+.rbc-today {
+  background-color: #2d3542 !important; /* highlight today */
+}
+.rbc-off-range-bg{
+    background-color: #202020 !important; /* highlight today */;
+}
+.rbc-btn-group button {
+    color: whitesmoke;
+}
+
+.rbc-btn-group .rbc-active{
+    color: black;
+}
+
+.rbc-toolbar {
+  border-bottom: 2px solid #374151; /* dark gray line under header */
+}
+.rbc-event{
+    left: 1%!important;
+}

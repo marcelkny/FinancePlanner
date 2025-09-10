@@ -1,6 +1,8 @@
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';
+import { IonButton, IonButtons, IonContent, IonFooter, IonHeader, IonIcon, IonPage, IonProgressBar, IonTitle, IonToolbar } from '@ionic/react';
 import ExploreContainer from '../components/ExploreContainer';
 import './Home.css';
+import { calendar, calendarClearOutline, ellipsisHorizontal, ellipsisVertical, personCircle, search } from 'ionicons/icons';
+import MainFooterToolbar from '../components/Layout/MainFooterToolbar';
 
 const Home: React.FC = () => {
   return (
@@ -8,6 +10,7 @@ const Home: React.FC = () => {
       <IonHeader>
         <IonToolbar>
           <IonTitle>Blank</IonTitle>
+          {/* <IonProgressBar type="indeterminate"></IonProgressBar> */}
         </IonToolbar>
       </IonHeader>
       <IonContent fullscreen>
@@ -17,7 +20,11 @@ const Home: React.FC = () => {
           </IonToolbar>
         </IonHeader>
         <ExploreContainer />
+
       </IonContent>
+      <IonFooter>
+        <MainFooterToolbar />
+      </IonFooter>
     </IonPage>
   );
 };
