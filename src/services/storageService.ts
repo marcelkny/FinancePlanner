@@ -10,6 +10,8 @@ import { DATABASE } from '../config/config';
 import { AccountService } from './databaseservices/AccountService';
 import { AccountModel, AccountModelArray } from '../models/AccountModel';
 import { findAllByTestId } from '@testing-library/dom';
+import { TransactionService } from './databaseservices/TransactionService';
+import { TransactionModel, TransactionModelArray } from '../models/TransactionModel';
 
 export interface IStorageService {
   initializeDatabase(): Promise<void>
@@ -26,6 +28,7 @@ export interface IStorageService {
 class StorageService implements IStorageService {
   private userService!: UserService;
   private accountService!: AccountService;
+  private transactionService!: TransactionService;
   versionUpgrades = UpgradeStatements;
   loadToVersion = UpgradeStatements[UpgradeStatements.length - 1].toVersion;
   db!: SQLiteDBConnection;
@@ -74,6 +77,7 @@ class StorageService implements IStorageService {
       // Initialize user service
       this.userService = new UserService(this.db, this.sqliteServ, this.database);
       this.accountService = new AccountService(this.db, this.sqliteServ, this.database);
+      this.transactionService = new TransactionService(this.db, this.sqliteServ, this.database);
 
       //let targetVersion = this.loadToVersion;
       const tableExists = await this.db.query("SELECT name FROM sqlite_master WHERE type='table' AND name='sqlite_sequence'");
@@ -117,57 +121,69 @@ class StorageService implements IStorageService {
     }
   }
 
-  // Delegate user methods to userService
+  // USER METHODS
   async getUsers(): Promise<UserModelArray> {
     if (!this.userService) {
       await this.initializeDatabase();
     }
     return this.enqueue(() => this.userService.getUsers());
   }
-
   async getUserById(id: number): Promise<UserModelArray> {
     return this.enqueue(() =>this.userService.getUserById(id));
   }
-
   async addUser(user: UserModel): Promise<number> {
     return this.enqueue(() =>this.userService.addUser(user));
   }
-
   async updateUserById(id: number, active: boolean): Promise<void> {
     return this.enqueue(() =>this.userService.updateUserById(id, active));
   }
   async setActiveUserById(id: number, active: boolean): Promise<void> {
     return this.enqueue(() =>this.userService.setActiveUserById(id, active));
   }
-
   async deleteUserById(id: number): Promise<void> {
     return this.enqueue(() =>this.userService.deleteUserById(id));
   }
 
+
+  // ACCOUNT METHODS
   async getAccounts(): Promise<AccountModelArray> {
     if (!this.accountService) {
       await this.initializeDatabase();
     }
     return this.enqueue(() =>this.accountService.getAccounts());
   }
-
   async addAccount(account: AccountModel): Promise<number> {
     return this.enqueue(() =>this.accountService.addAccount(account));
   }
-
   async updateAccountById(id: number, active: number): Promise<void> {
     return this.enqueue(() =>this.accountService.updateAccountById(id, active));
   }
   async setActiveAccountById(id: number, active: boolean): Promise<void> {
     return this.enqueue(() =>this.accountService.setActiveAccountById(id, active));
   }
-
   async removeActiveFromAccounts(): Promise<void> {
     return this.enqueue(() =>this.accountService.removeActiveFromAccounts());
   }
-
   async deleteAccountById(id: number): Promise<void> {
     return this.enqueue(() =>this.accountService.deleteAccountById(id));
+  }
+
+
+  // TRANSACTION METHODS
+  async getTransactions(): Promise<TransactionModelArray> {
+    if (!this.transactionService) {
+      await this.initializeDatabase();
+    }
+    return this.enqueue(() => this.transactionService.getTransactions());
+  }
+  async getTransactionById(id: number): Promise<TransactionModelArray> {
+    return this.enqueue(() => this.transactionService.getTransactionById(id));
+  }
+  async addTransaction(transaction: TransactionModel): Promise<number> {
+    return this.enqueue(() => this.transactionService.addTransaction(transaction));
+  }
+  async deleteTransactionById(id: number): Promise<void> {
+    return this.enqueue(() => this.transactionService.deleteTransactionById(id));
   }
 
 }

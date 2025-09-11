@@ -21,7 +21,7 @@ export const UpgradeStatements = [
         comment TEXT NOT NULL,
         createdAt DATE NOT NULL,
         updatedAt DATE NOT NULL,
-        user_id TEXT NOT NULL,
+        user_id INTEGER NOT NULL,
         isactive BOOLEAN NOT NULL
         );`,
             // add transactions table
@@ -33,10 +33,10 @@ export const UpgradeStatements = [
         type TEXT NOT NULL,
         comment TEXT NOT NULL,
         repeating TEXT NOT NULL,
-        account_id TEXT NOT NULL,
+        account_id INTEGER NOT NULL,
         createdAt DATE NOT NULL,
         updatedAt DATE NOT NULL,
-        user_id TEXT NOT NULL
+        user_id INTEGER NOT NULL
         );`
         ]
     },
