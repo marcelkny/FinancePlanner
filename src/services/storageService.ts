@@ -14,9 +14,12 @@ import { findAllByTestId } from '@testing-library/dom';
 export interface IStorageService {
   initializeDatabase(): Promise<void>
   getUsers(): Promise<UserModelArray>
+  getUserById(id: number): Promise<UserModelArray>
   addUser(user: UserModel): Promise<number>
-  updateUserById(id: string, active: number): Promise<void>
-  deleteUserById(id: string): Promise<void>
+  updateUserById(id: number, active: boolean): Promise<void>
+  setActiveUserById(id: number, active: boolean): Promise<void>;
+  setActiveAccountById(id: number, active: boolean): Promise<void>;
+  deleteUserById(id: number): Promise<void>
   getDatabaseName(): string
   getDatabaseVersion(): number
 };
@@ -35,6 +38,15 @@ class StorageService implements IStorageService {
     this.sqliteServ = sqliteService;
     this.dbVerServ = dbVersionService;
   }
+  private isInitialized = false;
+
+  // --- QUEUE ---
+  private opQueue: Promise<any> = Promise.resolve();
+
+  private enqueue<T>(fn: () => Promise<T>): Promise<T> {
+    this.opQueue = this.opQueue.then(fn)
+    return this.opQueue;
+  }
 
   getDatabaseName(): string {
     return this.database;
@@ -43,6 +55,8 @@ class StorageService implements IStorageService {
     return this.loadToVersion;
   }
   async initializeDatabase(): Promise<void> {
+    if (this.isInitialized == true) return;
+
     // create upgrade statements
     try {
       if (platform === 'web') {
@@ -75,6 +89,7 @@ class StorageService implements IStorageService {
         await this.sqliteServ.saveToStore(this.database);
       }
       this.isInitCompleted.next(true);
+      this.isInitialized = true
     } catch (error: any) {
       const msg = error.message ? error.message : error;
       throw new Error(`storageService.initializeDatabase: ${msg}`);
@@ -87,12 +102,10 @@ class StorageService implements IStorageService {
   private async runAllUpgradeStatements(): Promise<void> {
     for (const upgrade of this.versionUpgrades) {
       const { fromVersion, toVersion, statements } = upgrade;
-      console.log(`⏩ Running migration ${fromVersion} → ${toVersion}`);
 
       for (const sql of statements) {
         try {
           await this.db.execute(sql);
-          console.log(`✅ Success: ${sql.split('\n')[0]}...`);
         } catch (err: any) {
           console.error(
             `❌ Migration failed (${fromVersion} → ${toVersion}):\n${sql}\nError: ${err.message || err
@@ -109,45 +122,52 @@ class StorageService implements IStorageService {
     if (!this.userService) {
       await this.initializeDatabase();
     }
-    return this.userService.getUsers();
+    return this.enqueue(() => this.userService.getUsers());
   }
 
-  async getUsersByIdentifier(identifier: string): Promise<UserModelArray> {
-    if (!this.userService) {
-      await this.initializeDatabase();
-    }
-    return this.userService.getUserByIdentifier(identifier);
+  async getUserById(id: number): Promise<UserModelArray> {
+    return this.enqueue(() =>this.userService.getUserById(id));
   }
 
   async addUser(user: UserModel): Promise<number> {
-    return this.userService.addUser(user);
+    return this.enqueue(() =>this.userService.addUser(user));
   }
 
-  async updateUserById(id: string, active: number): Promise<void> {
-    return this.userService.updateUserById(id, active);
+  async updateUserById(id: number, active: boolean): Promise<void> {
+    return this.enqueue(() =>this.userService.updateUserById(id, active));
+  }
+  async setActiveUserById(id: number, active: boolean): Promise<void> {
+    return this.enqueue(() =>this.userService.setActiveUserById(id, active));
   }
 
-  async deleteUserById(id: string): Promise<void> {
-    return this.userService.deleteUserById(id);
+  async deleteUserById(id: number): Promise<void> {
+    return this.enqueue(() =>this.userService.deleteUserById(id));
   }
 
   async getAccounts(): Promise<AccountModelArray> {
     if (!this.accountService) {
       await this.initializeDatabase();
     }
-    return this.accountService.getAccounts();
+    return this.enqueue(() =>this.accountService.getAccounts());
   }
 
   async addAccount(account: AccountModel): Promise<number> {
-    return this.accountService.addAccount(account);
+    return this.enqueue(() =>this.accountService.addAccount(account));
   }
 
-  async updateAccountById(id: string, active: number): Promise<void> {
-    return this.accountService.updateAccountById(id, active);
+  async updateAccountById(id: number, active: number): Promise<void> {
+    return this.enqueue(() =>this.accountService.updateAccountById(id, active));
+  }
+  async setActiveAccountById(id: number, active: boolean): Promise<void> {
+    return this.enqueue(() =>this.accountService.setActiveAccountById(id, active));
   }
 
-  async deleteAccountById(id: string): Promise<void> {
-    return this.accountService.deleteAccountById(id);
+  async removeActiveFromAccounts(): Promise<void> {
+    return this.enqueue(() =>this.accountService.removeActiveFromAccounts());
+  }
+
+  async deleteAccountById(id: number): Promise<void> {
+    return this.enqueue(() =>this.accountService.deleteAccountById(id));
   }
 
 }

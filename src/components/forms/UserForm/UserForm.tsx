@@ -3,7 +3,7 @@ import { FC, useContext, useRef, useState } from 'react';
 
 import './UserForm.css';
 import { Guid } from 'guid-typescript';
-import { StorageServiceContext } from '../../../App';
+import { StorageServiceContext, UserServiceContext } from '../../../App';
 
 export interface UserFormModel {
   identifier: string;
@@ -11,6 +11,7 @@ export interface UserFormModel {
   email: string;
   createdAt: Date;
   updatedAt: Date;
+  isactive: boolean;
 }
 
 interface UserFormProps {
@@ -19,12 +20,19 @@ interface UserFormProps {
 
 const UserForm: FC<UserFormProps> = ({ getUsers }) => {
   const storageServ = useContext(StorageServiceContext);
+  const userService = useContext(UserServiceContext);
   const isFormValid = useRef(false);
   const [name, setName] = useState<string | undefined>(undefined);
   const [email, setEmail] = useState<string | undefined>(undefined);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    console.log(e)
+    let currentActiveUser;
+    const userList = await storageServ.getUsers();
+    for(const userItem of userList){
+      if(userItem.isactive === true){
+        currentActiveUser = userItem;
+      }
+    }
     if (name && email) {
       const newUser = {
         id: 0,
@@ -32,17 +40,21 @@ const UserForm: FC<UserFormProps> = ({ getUsers }) => {
         name: name,
         email: email,
         createdAt: new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
+        isactive: !currentActiveUser ? true : false
       };
       const newAddedUser = await storageServ.addUser(newUser);
-      console.log('New user added with ID:', newAddedUser);
+      if(!currentActiveUser){
+        await storageServ.setActiveUserById(newAddedUser, newUser.isactive);
+        await userService.setActiveUser(newUser.id);
+      }
     }
   }
 
   const handleUpdateUser = async (newUser: UserFormModel) => {
   };
   const handleDeleteUser = async (userId: number) => {
-    await storageServ.deleteUserById(userId.toString());
+    await storageServ.deleteUserById(userId);
     await getUsers(); // Refresh the user list
   };
 

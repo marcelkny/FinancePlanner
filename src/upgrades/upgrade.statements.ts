@@ -11,7 +11,7 @@ export const UpgradeStatements = [
         email TEXT NOT NULL,
         createdAt DATE NOT NULL,
         updatedAt DATE NOT NULL,
-        isactive BOOLEAN NOT NULL DEFAULT 0
+        isactive BOOLEAN NOT NULL
         );`,
             // add accounts table
             `CREATE TABLE IF NOT EXISTS accounts (
@@ -21,7 +21,8 @@ export const UpgradeStatements = [
         comment TEXT NOT NULL,
         createdAt DATE NOT NULL,
         updatedAt DATE NOT NULL,
-        user_id TEXT NOT NULL
+        user_id TEXT NOT NULL,
+        isactive BOOLEAN NOT NULL
         );`,
             // add transactions table
             `CREATE TABLE IF NOT EXISTS transactions (

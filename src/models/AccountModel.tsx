@@ -6,7 +6,8 @@ export interface AccountModel{
     comment: string;
     createdAt: Date;
     updatedAt: Date;
-    user_id: string; // GUID to the user, used as foreign key
+    user_id: number; // GUID to the user, used as foreign key
+    isactive: boolean;
 }
 
 export type AccountModelArray = AccountModel[];

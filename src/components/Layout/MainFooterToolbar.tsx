@@ -1,21 +1,37 @@
-import { IonButton, IonButtons, IonIcon, IonItem, IonLabel, IonTabBar, IonTabButton, IonToolbar } from "@ionic/react";
-import { calendarClearOutline, logoEuro, personCircle, trashBinOutline } from "ionicons/icons";
-import './MainFooterToolbar.css'
-import { useContext, useEffect, useRef, useState } from "react";
-import { SQLiteDBConnection } from "@capacitor-community/sqlite";
-import { SqliteServiceContext, StorageServiceContext, UserServiceContext } from "../../App";
-import { Toast } from "@capacitor/toast";
+import { IonIcon, IonLabel, IonTabBar, IonTabButton } from "@ionic/react";
+import { briefcaseOutline, calendarClearOutline, logoEuro, personCircle } from "ionicons/icons";
+import { useContext, useEffect, useState } from "react";
+import { StorageServiceContext, UserServiceContext } from "../../App";
+import './MainFooterToolbar.css';
 
 const ionIconStyle = { "fontSize": "40px" }
 
 const MainFooterToolbar = () => {
   const userService = useContext(UserServiceContext);
+  const storageServ = useContext(StorageServiceContext);
+  const [isUserSet, setIsUserSet] = useState<boolean>(false);
+  const [isAccountSet, setIsAccountSet] = useState<boolean>(false);
   const [isUserAndAccountSet, setIsUserAndAccountSet] = useState<boolean>(false);
 
   useEffect(() => {
     const checkUserAndAccountSet = async () => {
-      const result = await userService.getIsUserAndAccountSet();
-      setIsUserAndAccountSet(result);
+      const userResult = await storageServ.getUsers();
+      const accountResult = await storageServ.getAccounts();
+      let activeUser = undefined;
+      let activeAccount = undefined;
+      for (const userItem of userResult) {
+        if (userItem.isactive === true) {
+          activeUser = userItem;
+          setIsUserSet(true);
+        }
+      }
+      for (const accountItem of accountResult) {
+        if (accountItem.isactive === true) {
+          activeAccount = accountItem;
+          setIsAccountSet(true);
+        }
+      }
+      setIsUserAndAccountSet(activeUser && activeAccount ? true : false);
     }
     checkUserAndAccountSet();
   }, [])
@@ -27,10 +43,17 @@ const MainFooterToolbar = () => {
         <IonLabel>Benutzer</IonLabel>
       </IonTabButton>
 
+      {isUserSet && 
+      <IonTabButton tab="account" href='/account'>
+        <IonIcon icon={briefcaseOutline}></IonIcon>
+        <IonLabel>Konten</IonLabel>
+      </IonTabButton>}
+
+      {isUserSet && 
       <IonTabButton tab="account" href='/account'>
         <IonIcon icon={logoEuro}></IonIcon>
-        <IonLabel>Konten</IonLabel>
-      </IonTabButton>
+        <IonLabel>Transaktionen</IonLabel>
+      </IonTabButton>}
 
       {isUserAndAccountSet &&
         <IonTabButton tab="calendar" href='/calendar'>

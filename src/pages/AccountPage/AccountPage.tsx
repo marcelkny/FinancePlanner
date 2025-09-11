@@ -22,7 +22,6 @@ const AccountsPage: React.FC = () => {
   const getAccounts = async () => {
     try {
       const fetchedAccounts = await storageServ.getAccounts();
-      console.log('Fetched accounts:', fetchedAccounts);
       setAccounts(fetchedAccounts);
     } catch (error) {
       const msg = `Error fetching account data: ${error}`;
@@ -46,15 +45,14 @@ const AccountsPage: React.FC = () => {
       comment: newAccount.comment,
       createdAt: new Date(),
       updatedAt: new Date(),
-      user_id: newAccount.user_id // To be set properly
+      user_id: newAccount.user_id, // To be set properly
+      isactive: false
     });
-    console.log('New account added with ID:', newAddedAccount);
     await getAccounts(); // Refresh the account list
   };
-  const handleUpdateAccount = async (newAccount: AccountFormModel) => {
-  };
+
   const handleDeleteAccount = async (accountId: number) => {
-    await storageServ.deleteAccountById(accountId.toString());
+    await storageServ.deleteAccountById(accountId);
     await getAccounts(); // Refresh the account list
   };
 
@@ -73,8 +71,7 @@ const AccountsPage: React.FC = () => {
           </IonCard>
           <IonCard style={{ padding: '16px' }}>
             <h2>Accounts</h2>
-            <AccountList accounts={accounts} onUpdateAccount={handleUpdateAccount}
-              onDeleteAccount={handleDeleteAccount} />
+            <AccountList accounts={accounts} onDeleteAccount={handleDeleteAccount} />
           </IonCard>
         </div>
 

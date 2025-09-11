@@ -44,7 +44,6 @@ class SQLiteService implements ISQLiteService {
         this.dbNameVersionDict.set(dbName, loadToVersion);
         let encrypted = false;
         const mode = encrypted ? "secret" : "no-encryption";
-        console.log("db version in openDatabase in SQLiteService: ", loadToVersion)
         try {
             let db: SQLiteDBConnection;
             const retCC = (await this.sqliteConnection.checkConnectionsConsistency()).result;

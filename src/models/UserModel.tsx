@@ -6,6 +6,7 @@ export interface UserModel{
     email: string;
     createdAt: Date;
     updatedAt: Date;
+    isactive: boolean;
 }
 
 export type UserModelArray = UserModel[];

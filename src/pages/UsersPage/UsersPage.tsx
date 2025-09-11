@@ -22,8 +22,9 @@ const UsersPage: React.FC = () => {
   const getUsers = async () => {
     try {
       const fetchedUsers = await storageServ.getUsers();
-      console.log('Fetched users:', fetchedUsers);
       setUsers(fetchedUsers);
+
+      const testUser = await storageServ.getUserById(fetchedUsers[0]?.id || 0);
     } catch (error) {
       const msg = `Error fetching user data: ${error}`;
       console.error(msg);
@@ -35,7 +36,7 @@ const UsersPage: React.FC = () => {
   };
 
   const handleDeleteUser = async (userId: number) => {
-    await storageServ.deleteUserById(userId.toString());
+    await storageServ.deleteUserById(userId);
     await getUsers(); // Refresh the user list
   };
 

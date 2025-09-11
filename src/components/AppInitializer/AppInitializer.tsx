@@ -16,7 +16,6 @@ const AppInitializer: FC<AppInitializerProps> = ({ children }) => {
                                                         storageService);
   useEffect(()=> {
     const initApp = async ():Promise <void> => {
-      console.log("initApp in AppInitializer")
       try {
         const appInit = await initializeAppService.initializeApp();
         return;

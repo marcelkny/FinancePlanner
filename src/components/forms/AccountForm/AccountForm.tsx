@@ -4,16 +4,19 @@ import { FC, useContext, useEffect, useRef, useState } from 'react';
 import './AccountForm.css';
 import { Guid } from 'guid-typescript';
 import { UserModel, UserModelArray } from '../../../models/UserModel';
-import { StorageServiceContext } from '../../../App';
+import { StorageServiceContext, UserServiceContext } from '../../../App';
 import { Toast } from '@capacitor/toast';
+import { UserService } from '../../../services/userService';
 
 export interface AccountFormModel {
   identifier: string;
   name: string;
   comment: string;
-  user_id: string;
+  account_id: string;
   createdAt: Date;
   updatedAt: Date;
+  user_id: number;
+  isactive: boolean;
 }
 
 interface AccountFormProps {
@@ -22,26 +25,38 @@ interface AccountFormProps {
 
 const AccountForm: FC<AccountFormProps> = ({ onAddAccount }) => {
   const isFormValid = useRef(false);
+  const userService = useContext(UserServiceContext);
   const storageServ = useContext(StorageServiceContext);
   const [name, setName] = useState<string | undefined>(undefined);
   const [comment, setComment] = useState<string | undefined>(undefined);
-  const [userId, setUserId] = useState<string | undefined>(undefined);
+  const [userId, setUserId] = useState<number | undefined>(undefined);
   const [users, setUsers] = useState<UserModelArray>([]);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    console.log(e)
-    if (name && comment && userId) {
-      onAddAccount({
+   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    let currentActiveAccount;
+    const accountList = await storageServ.getAccounts();
+    for(const accountItem of accountList){
+      if(accountItem.isactive === true){
+        currentActiveAccount = accountItem;
+      }
+    }
+    if (name && userId) {
+      const newAccount = {
+        id: 0,
         identifier: Guid.create().toString(),
         name: name,
-        comment: comment,
+        comment: comment ?? "",
+        user_id: userId,
         createdAt: new Date(),
         updatedAt: new Date(),
-        user_id: userId // To be set properly
-      });
+        isactive: !currentActiveAccount ? true : false
+      };
+      const newAddedAccount = await storageServ.addAccount(newAccount);
+      if(!currentActiveAccount){
+        await storageServ.setActiveAccountById(newAddedAccount, newAccount.isactive);
+        await userService.setActiveAccount(newAccount.id);
+      }
     }
-
-    // onAddAccount(newAccount);
   }
 
   const handleChangeName = (value?: string | null) => {
@@ -54,17 +69,16 @@ const AccountForm: FC<AccountFormProps> = ({ onAddAccount }) => {
       setComment(value)
     }
   }
-   const handleChangeUser = (value?: string | null) => {
+   const handleChangeUser = (value?: number | null) => {
     if (value && value !== null) {
-      const userResult = storageServ.getUsersByIdentifier(value);
+      const userResult = storageServ.getUserById(value);
       userResult.then((userArray) => {
         if (userArray.length > 0) {
-          setUserId(userArray[0].identifier.toString());
+          setUserId(userArray[0].id);
         } else {
           throw new Error('User not found');
         }
       }).catch((error) => {
-        console.error('Error fetching user by identifier:', error);
         setUserId(undefined);
       });
     }
@@ -72,10 +86,9 @@ const AccountForm: FC<AccountFormProps> = ({ onAddAccount }) => {
   const getUsers = async () => {
     try {
       const fetchedUsers = await storageServ.getUsers();
-      console.log('Fetched users:', fetchedUsers);
       setUsers(fetchedUsers);
     } catch (error) {
-      const msg = `Error fetching user data: ${error}`;
+      const msg = `Error fetching account data: ${error}`;
       console.error(msg);
       Toast.show({
         text: `${msg}`,
@@ -105,7 +118,7 @@ const AccountForm: FC<AccountFormProps> = ({ onAddAccount }) => {
       ></IonTextarea >
       <IonSelect placeholder="keine Auswahl" onIonChange={e => handleChangeUser(e.detail.value!)}>
         {users.map((user, key)=>(
-          <IonSelectOption key={key} value={user.identifier}>{user.name}</IonSelectOption>
+          <IonSelectOption key={key} value={user.id}>{user.name}</IonSelectOption>
         ))}
         </IonSelect>
 
