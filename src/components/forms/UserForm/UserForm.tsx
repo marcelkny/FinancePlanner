@@ -4,6 +4,7 @@ import { FC, useContext, useRef, useState } from 'react';
 import './UserForm.css';
 import { Guid } from 'guid-typescript';
 import { StorageServiceContext, UserServiceContext } from '../../../App';
+import { createGuidId } from '../../../utils/createGuidId';
 
 export interface UserFormModel {
   identifier: string;
@@ -36,7 +37,7 @@ const UserForm: FC<UserFormProps> = ({ getUsers }) => {
     if (name && email) {
       const newUser = {
         id: 0,
-        identifier: Guid.create().toString(),
+        identifier: createGuidId(),
         name: name,
         email: email,
         createdAt: new Date(),

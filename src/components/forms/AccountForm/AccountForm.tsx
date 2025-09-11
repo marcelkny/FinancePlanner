@@ -7,6 +7,7 @@ import { UserModel, UserModelArray } from '../../../models/UserModel';
 import { StorageServiceContext, UserServiceContext } from '../../../App';
 import { Toast } from '@capacitor/toast';
 import { UserService } from '../../../services/userService';
+import { createGuidId } from '../../../utils/createGuidId';
 
 export interface AccountFormModel {
   identifier: string;
@@ -43,7 +44,7 @@ const AccountForm: FC<AccountFormProps> = ({ onAddAccount }) => {
     if (name && userId) {
       const newAccount = {
         id: 0,
-        identifier: Guid.create().toString(),
+        identifier: createGuidId(),
         name: name,
         comment: comment ?? "",
         user_id: userId,
