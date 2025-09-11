@@ -21,6 +21,11 @@ export class UserService implements IUserService {
     const queryResult = await this.db.query('SELECT * FROM users;');
     return queryResult.values as UserModelArray;
   }
+    async getUserByIdentifier(identifier: string): Promise<UserModelArray> {
+      const sql = 'SELECT * FROM users WHERE identifier = ?;';
+    const queryResult = await this.db.query(sql, [identifier]);
+    return queryResult.values as UserModelArray;
+  }
 
   async addUser(user: UserModel): Promise<number> {
     const sql = `INSERT INTO users (name, identifier, email, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?);`;
