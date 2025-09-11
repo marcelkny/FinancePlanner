@@ -10,7 +10,8 @@ export const UpgradeStatements = [
         name TEXT NOT NULL,
         email TEXT NOT NULL,
         createdAt DATE NOT NULL,
-        updatedAt DATE NOT NULL
+        updatedAt DATE NOT NULL,
+        isactive BOOLEAN NOT NULL DEFAULT 0
         );`,
             // add accounts table
             `CREATE TABLE IF NOT EXISTS accounts (

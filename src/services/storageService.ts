@@ -7,6 +7,9 @@ import { ISQLiteService } from '../services/sqliteService';
 import { UpgradeStatements } from '../upgrades/upgrade.statements';
 import { UserService, IUserService } from './databaseservices/UserService';
 import { DATABASE } from '../config/config';
+import { AccountService } from './databaseservices/AccountService';
+import { AccountModel, AccountModelArray } from '../models/AccountModel';
+import { findAllByTestId } from '@testing-library/dom';
 
 export interface IStorageService {
   initializeDatabase(): Promise<void>
@@ -19,6 +22,7 @@ export interface IStorageService {
 };
 class StorageService implements IStorageService {
   private userService!: UserService;
+  private accountService!: AccountService;
   versionUpgrades = UpgradeStatements;
   loadToVersion = UpgradeStatements[UpgradeStatements.length - 1].toVersion;
   db!: SQLiteDBConnection;
@@ -48,14 +52,22 @@ class StorageService implements IStorageService {
         database: this.database,
         upgrade: this.versionUpgrades
       });
-      
+
+      this.db = await this.sqliteServ.openDatabase(this.database, 0, false);
+      // Run migrations manually with error logging
+      await this.runAllUpgradeStatements();
       this.db = await this.sqliteServ.openDatabase(this.database, this.loadToVersion, false);
       // Initialize user service
       this.userService = new UserService(this.db, this.sqliteServ, this.database);
-      const isData = await this.db.query("select * from sqlite_sequence");
-      if (isData.values!.length === 0) {
-        // create database initial users if any
+      this.accountService = new AccountService(this.db, this.sqliteServ, this.database);
 
+      //let targetVersion = this.loadToVersion;
+      const tableExists = await this.db.query("SELECT name FROM sqlite_master WHERE type='table' AND name='sqlite_sequence'");
+      if (tableExists.values!.length > 0) {
+        const isData = await this.db.query("select * from sqlite_sequence");
+        if (isData.values!.length === 0) {
+          //
+        }
       }
 
       this.dbVerServ.setDbVersion(this.database, this.loadToVersion);
@@ -68,12 +80,43 @@ class StorageService implements IStorageService {
       throw new Error(`storageService.initializeDatabase: ${msg}`);
     }
   }
+
+  /**
+ * Run all upgrade statements step by step and log failures clearly
+ */
+  private async runAllUpgradeStatements(): Promise<void> {
+    for (const upgrade of this.versionUpgrades) {
+      const { fromVersion, toVersion, statements } = upgrade;
+      console.log(`⏩ Running migration ${fromVersion} → ${toVersion}`);
+
+      for (const sql of statements) {
+        try {
+          await this.db.execute(sql);
+          console.log(`✅ Success: ${sql.split('\n')[0]}...`);
+        } catch (err: any) {
+          console.error(
+            `❌ Migration failed (${fromVersion} → ${toVersion}):\n${sql}\nError: ${err.message || err
+            }`
+          );
+          throw err; // stop so you see the error immediately
+        }
+      }
+    }
+  }
+
   // Delegate user methods to userService
   async getUsers(): Promise<UserModelArray> {
     if (!this.userService) {
       await this.initializeDatabase();
     }
     return this.userService.getUsers();
+  }
+
+  async getUsersByIdentifier(identifier: string): Promise<UserModelArray> {
+    if (!this.userService) {
+      await this.initializeDatabase();
+    }
+    return this.userService.getUserByIdentifier(identifier);
   }
 
   async addUser(user: UserModel): Promise<number> {
@@ -86,6 +129,25 @@ class StorageService implements IStorageService {
 
   async deleteUserById(id: string): Promise<void> {
     return this.userService.deleteUserById(id);
+  }
+
+  async getAccounts(): Promise<AccountModelArray> {
+    if (!this.accountService) {
+      await this.initializeDatabase();
+    }
+    return this.accountService.getAccounts();
+  }
+
+  async addAccount(account: AccountModel): Promise<number> {
+    return this.accountService.addAccount(account);
+  }
+
+  async updateAccountById(id: string, active: number): Promise<void> {
+    return this.accountService.updateAccountById(id, active);
+  }
+
+  async deleteAccountById(id: string): Promise<void> {
+    return this.accountService.deleteAccountById(id);
   }
 
 }
