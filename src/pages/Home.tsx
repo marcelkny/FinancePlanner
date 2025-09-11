@@ -1,17 +1,16 @@
-import { IonButton, IonButtons, IonContent, IonFooter, IonHeader, IonIcon, IonPage, IonProgressBar, IonTitle, IonToolbar } from '@ionic/react';
+import { IonButton, IonButtons, IonContent, IonFooter, IonHeader, IonIcon, IonLabel, IonPage, IonProgressBar, IonTabBar, IonTabButton, IonTitle, IonToolbar } from '@ionic/react';
 import ExploreContainer from '../components/ExploreContainer';
 import './Home.css';
-import { calendar, calendarClearOutline, ellipsisHorizontal, ellipsisVertical, personCircle, search } from 'ionicons/icons';
+import { calendar, calendarClearOutline, ellipsisHorizontal, ellipsisVertical, logoEuro, personCircle, search } from 'ionicons/icons';
 import MainFooterToolbar from '../components/Layout/MainFooterToolbar';
+import HomeHeaderToolbar from '../components/Layout/HomeHeaderToolbar';
+import { Redirect, Route } from 'react-router-dom';
 
 const Home: React.FC = () => {
   return (
     <IonPage>
       <IonHeader>
-        <IonToolbar>
-          <IonTitle>Blank</IonTitle>
-          {/* <IonProgressBar type="indeterminate"></IonProgressBar> */}
-        </IonToolbar>
+        <HomeHeaderToolbar title="Finanzplaner" />
       </IonHeader>
       <IonContent fullscreen>
         <IonHeader collapse="condense">
@@ -23,6 +22,8 @@ const Home: React.FC = () => {
 
       </IonContent>
       <IonFooter>
+
+
         <MainFooterToolbar />
       </IonFooter>
     </IonPage>

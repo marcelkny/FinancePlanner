@@ -41,7 +41,7 @@ const SettingsPage: React.FC = () => {
                         <IonCardHeader>
                             <IonCardTitle style={ionCardTitleStyle}>Datenbank</IonCardTitle>
                         </IonCardHeader>
-                <IonButton expand="block">Datenbank löschen</IonButton>
+                <IonButton expand="block" onClick={handleDeleteDatabase}>Datenbank löschen</IonButton>
                 </IonCardContent>
                 </IonCard>
             </IonContent>

@@ -11,11 +11,6 @@ const CalendarPage: React.FC = () => {
         <MainHeaderToolbar title='Kalender' backButtonHref='/home' backButtonText='Start'/>
       </IonHeader>
       <IonContent fullscreen>
-        <IonHeader collapse="condense">
-          <IonToolbar>
-            <IonTitle size="large">Blank</IonTitle>
-          </IonToolbar>
-        </IonHeader>
         <CalendarComponent />
       </IonContent>
       <IonFooter>

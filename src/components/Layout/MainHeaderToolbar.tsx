@@ -1,5 +1,5 @@
 import { IonBackButton, IonButton, IonButtons, IonIcon, IonTitle, IonToolbar } from "@ionic/react";
-import { calendarClearOutline, personCircle, settingsOutline, trashBinOutline } from "ionicons/icons";
+import { settingsOutline } from "ionicons/icons";
 
 interface HeaderProps {
     title: string;
@@ -9,8 +9,8 @@ interface HeaderProps {
 const ionIconStyle = { "fontSize": "30px" }
 const MainHeaderToolbar = (props: HeaderProps) => {
     return (
-        <IonToolbar>
-            <IonTitle>{props.title}</IonTitle>
+        <IonToolbar color={"light"}>
+            <IonTitle style={{ "textAlign": "center"}}>{props.title}</IonTitle>
             <IonButtons slot="start">
                 <IonBackButton text={props.backButtonText} defaultHref={props.backButtonHref}></IonBackButton>
             </IonButtons>

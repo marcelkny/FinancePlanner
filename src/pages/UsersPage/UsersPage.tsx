@@ -9,8 +9,8 @@ import { useContext, useEffect, useState } from 'react';
 import { StorageServiceContext } from '../../App';
 import MainFooterToolbar from '../../components/Layout/MainFooterToolbar';
 import MainHeaderToolbar from '../../components/Layout/MainHeaderToolbar';
-import UserForm, { UserFormModel } from '../../components/UserForm/UserForm';
-import UserList from '../../components/UserList/UserList';
+import UserForm, { UserFormModel } from '../../components/forms/UserForm/UserForm';
+import UserList from '../../components/lists/UserList/UserList';
 import { UserModelArray } from '../../models/UserModel';
 import './UsersPage.css';
 
@@ -34,28 +34,16 @@ const UsersPage: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    getUsers();
-  }, []);
-
-  const handleAddUser = async (newUser: UserFormModel) => {
-    const newAddedUser = await storageServ.addUser({
-      id: 0,
-      identifier: newUser.identifier, // Will be set in the service
-      name: newUser.name,
-      email: newUser.email,
-      createdAt: new Date(),
-      updatedAt: new Date()
-    });
-    console.log('New user added with ID:', newAddedUser);
-    await getUsers(); // Refresh the user list
-  };
-  const handleUpdateUser = async (newUser: UserFormModel) => {
-  };
   const handleDeleteUser = async (userId: number) => {
     await storageServ.deleteUserById(userId.toString());
     await getUsers(); // Refresh the user list
   };
+
+  useEffect(() => {
+    getUsers();
+  }, []);
+
+
 
 
   return (
@@ -68,12 +56,11 @@ const UsersPage: React.FC = () => {
         <div>
           <IonCard style={{ padding: '16px', paddingBottom: '0px', marginBottom: '30px' }}>
             <h1>Neuen Benutzer anlegen</h1>
-            <UserForm onAddUser={handleAddUser} />
+            <UserForm getUsers={getUsers} />
           </IonCard>
           <IonCard style={{ padding: '16px' }}>
             <h2>Benutzer</h2>
-            <UserList users={users} onUpdateUser={handleUpdateUser}
-              onDeleteUser={handleDeleteUser} />
+            <UserList users={users} onDeleteUser={handleDeleteUser} />
           </IonCard>
         </div>
 

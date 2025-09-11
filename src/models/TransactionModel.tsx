@@ -7,9 +7,9 @@ export interface TransactionModel{
     type: string; // deposit or withdrawal
     comment: string;
     repeating: string; // flag (none, monthly, quaterly, yearly)
-    account_id: string; // GUID to the account (banking account, cash) the transaction is going to, used as foreign key 
     createdAt: Date;
     updatedAt: Date;
+    account_id: string; // GUID to the account (banking account, cash) the transaction is going to, used as foreign key 
     user_id: string; // GUID to the user, used as foreign key
 }
 

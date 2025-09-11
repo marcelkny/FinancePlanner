@@ -1,6 +1,6 @@
 .mainfootertoolbar {
-  --padding-top: 20px;
-  --padding-bottom: 20px;
+  --padding-top: 10px;
+  --padding-bottom: 10px;
 }
 
 .mainfooterbutton{
@@ -11,4 +11,14 @@
 .mainfootericon{
 }
 .mainfooterbuttonscontainer{
+  padding: 0px;
+  margin: 0px;
+  width: 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-evenly;
+  align-items: center;
+}
+ion-tab-button.tab-selected ion-label {
+  font-weight: bold;
 }
